@@ -195,15 +195,21 @@ footer .fine{border-top:1px solid #ffffff22;margin-top:28px;padding-top:16px;fon
 .chatbtn{display:inline-flex;align-items:center;gap:9px;position:fixed;right:20px;bottom:20px;z-index:30;background:var(--amber);color:#fff;border:0;border-radius:999px;padding:13px 22px;font:600 1rem var(--body);cursor:pointer;box-shadow:0 6px 20px #0008}
 .chatbtn:hover{background:#e2562f}.chatbtn:focus-visible,.chatbox button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .chatbtn i{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--amber)}
-.chatbox{padding:0;position:fixed;right:20px;bottom:84px;z-index:31;width:min(380px,calc(100vw - 24px));max-height:min(640px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--field-line);border-radius:14px;box-shadow:0 14px 44px #000a;overflow:hidden}
+.chatbox{padding:0;position:fixed;right:20px;bottom:84px;z-index:31;width:min(380px,calc(100vw - 24px));max-height:min(660px,calc(100vh - 96px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--field-line);border-radius:14px;box-shadow:0 14px 44px #000a;overflow:hidden}
 .chatbox[hidden]{display:none}
-.chatbox header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--navy);border-bottom:2px solid var(--amber)}
+.chatbox header{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;background:var(--navy);border-bottom:2px solid var(--amber)}
 .chatbox header button{background:none;border:0;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;padding:2px 8px}
-.chatbox .cb{padding:14px 16px 16px;overflow:auto;display:flex;flex-direction:column;min-height:0}
+.chatbox .cb{padding:12px 16px 14px;overflow:auto;display:flex;flex-direction:column;min-height:0}
 .chatbox .cnote{margin:0 0 6px;color:var(--muted);font-size:.95rem}
 .chatbox form .btn{margin-top:14px;width:100%}
 .chatbox .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chatbox label{margin-top:9px}
+.chatbox label{margin:7px 0 0;font-size:.8rem}
+.chatbox form[data-chat-start] label:first-child,.chatbox .two label{margin-top:0}
+.chatbox input,.chatbox textarea{padding:7px 10px;margin-top:3px;font-size:.95rem}
+.chatbox textarea{resize:none;display:block}
+.chatbox form[data-chat-start] .btn{margin-top:10px;padding:10px 16px}
+.chatbox form[data-chat-start] .consent{font-size:.66rem;line-height:1.35;margin-top:7px}
+.chatbox form[data-chat-start] .msg:empty{display:none}
 .chatbox .consent{font-size:.8rem;color:var(--muted);margin:10px 0 0}
 .clog{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:46vh;overflow:auto;padding-bottom:6px}
 .cm{max-width:85%;padding:8px 12px;border-radius:14px;background:var(--ph);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.97rem}
