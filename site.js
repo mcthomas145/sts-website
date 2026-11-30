@@ -101,7 +101,6 @@ function drawFeatured() {
     <span class="tx"><b>${esc(title(u))}</b><span>${esc([u.stock_no ? "Unit #" + u.stock_no : "", u.mileage != null ? Number(u.mileage).toLocaleString() + " mi" : "", u.status !== "Available" ? u.status : ""].filter(Boolean).join(" \u00b7 "))}</span></span>
     <span class="pr">${u.price != null ? money(u.price) : "Call for price"}</span></a>`;
   el.innerHTML = sale.length ? sale.slice(0, 4).map(row).join("") : emptyMsg;
-  if (sale.length) $("#lotCount").textContent = sale.length === 1 ? "One truck for sale today." : `${sale.length} trucks for sale today.${sale.length > 4 ? " Here are the newest." : ""}`;
   const sl = $("#soonLine");
   if (soon) { sl.hidden = false; sl.innerHTML = `<a href="inventory.html#soonSection">${soon === 1 ? "One more truck is" : soon + " more trucks are"} arriving soon</a>`; }
 }
