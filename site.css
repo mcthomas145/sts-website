@@ -202,6 +202,8 @@ footer .fine{border-top:1px solid #ffffff22;margin-top:28px;padding-top:16px;fon
 .chatbox .cb{padding:14px 16px 16px;overflow:auto;display:flex;flex-direction:column;min-height:0}
 .chatbox .cnote{margin:0 0 6px;color:var(--muted);font-size:.95rem}
 .chatbox form .btn{margin-top:14px;width:100%}
+.chatbox .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chatbox label{margin-top:9px}
 .chatbox .consent{font-size:.8rem;color:var(--muted);margin:10px 0 0}
 .clog{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:46vh;overflow:auto;padding-bottom:6px}
 .cm{max-width:85%;padding:8px 12px;border-radius:14px;background:var(--ph);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.97rem}

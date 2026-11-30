@@ -235,12 +235,13 @@ document.addEventListener("submit", async (e) => {
   function showStart() {
     state = "start";
     body().innerHTML = `<form data-chat-start><p class="cnote">Someone from our sales team will join you here.</p>
-      <label>Name<input name="name" required autocomplete="name"></label>
+      <div class="two"><label>First name<input name="first_name" required autocomplete="given-name"></label><label>Last name<input name="last_name" required autocomplete="family-name"></label></div>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
       <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel"></label>
       <label>What can we help with?<textarea name="message" rows="3" required maxlength="1000"></textarea></label>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <div class="msg" role="status"></div><button class="btn">Start chat</button>
-      <p class="consent">We ask for your number so we can call if the chat drops. Chat messages are kept with your inquiry. See our <a href="privacy.html">privacy policy</a>.</p></form>`;
+      <p class="consent">We ask for your details so we can follow up if the chat drops. We keep a record of the chat. See our <a href="privacy.html">privacy policy</a>.</p></form>`;
     const f = $("input", body()); if (f) f.focus();
   }
   function showChat() {
