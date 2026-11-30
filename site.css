@@ -24,7 +24,7 @@ p{margin:0 0 1em}
 .top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
 /* The orange line scrolls up with the page until it meets the header, then stays attached beneath it. */
 .oline{height:6px;background:var(--amber)}
-.top.lined{box-shadow:0 6px 0 var(--amber)}
+.top.lined{box-shadow:0 3px 0 var(--amber)}
 .top .wrap{display:flex;align-items:center;gap:20px;min-height:4.1rem}
 .logo{color:#fff;text-decoration:none;display:flex;align-items:center;gap:12px;padding:6px 0}
 .logo img{height:2.9rem;width:auto}
