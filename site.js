@@ -11,6 +11,14 @@ const forSale = () => UNITS.filter((u) => !isSoon(u)), comingSoon = () => UNITS.
 
 // mobile menu
 const menu = $(".menu"), nav = $(".nav");
+// Once the orange line under the banner has scrolled up to the header, the header carries it for the rest of the page.
+const topBar = $(".top"), oline = $(".oline");
+if (topBar && oline) {
+  let queued = false;
+  const check = () => { queued = false; topBar.classList.toggle("lined", oline.getBoundingClientRect().top <= topBar.getBoundingClientRect().bottom); };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); check();
+}
 if (menu) menu.addEventListener("click", () => { const open = nav.classList.toggle("open"); menu.setAttribute("aria-expanded", open); });
 
 function fillDealer() {

@@ -22,6 +22,9 @@ p{margin:0 0 1em}
 
 /* header */
 .top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+/* The orange line scrolls up with the page until it meets the header, then stays attached beneath it. */
+.oline{height:6px;background:var(--amber)}
+.top.lined{box-shadow:0 6px 0 var(--amber)}
 .top .wrap{display:flex;align-items:center;gap:20px;min-height:4.1rem}
 .logo{color:#fff;text-decoration:none;display:flex;align-items:center;gap:12px;padding:6px 0}
 .logo img{height:2.9rem;width:auto}
@@ -61,7 +64,7 @@ label{display:block;font-size:.9rem;font-weight:500;margin:12px 0 4px}
 
 /* hero */
 /* Photo slots: upload photo-hero.jpg, photo-page.jpg and photo-cta.jpg next to this file to show them. Until then the navy shows. */
-.hero{min-height:min(52vh,34rem);display:flex;align-items:center;background:var(--navy);color:#fff;padding:56px 0 64px;border-bottom:6px solid var(--amber)}
+.hero{min-height:min(52vh,34rem);display:flex;align-items:center;background:var(--navy);color:#fff;padding:56px 0 64px}
 .hero .wrap{width:100%}
 .hero.home{position:relative;overflow:hidden;min-height:min(74vh,46rem);background:#0b0c0e;padding:72px 0 88px}
 .hero.home .wrap{position:relative;z-index:2}
@@ -93,7 +96,7 @@ label{display:block;font-size:.9rem;font-weight:500;margin:12px 0 4px}
 .find{display:grid;grid-template-columns:1.3fr 1fr auto;gap:10px;margin-top:34px;max-width:50rem}
 .find input,.find select{border-color:transparent;background:#fff;color:#1a1c20}
 /* The banner photo keeps its full height and sits at the right; its left edge fades into solid so titles stay readable. */
-.page-head{--ph-h:clamp(230px,17vw,400px);min-height:var(--ph-h);display:flex;align-items:center;background:linear-gradient(90deg,#0c0d0f 0,#0c0d0f calc(100% - var(--ph-h)*3.05),#0c0d0f00 calc(100% - var(--ph-h)*1.55)),url(photo-page.jpg) right center/auto 100% no-repeat,#0c0d0f;color:#fff;padding:36px 0;border-bottom:6px solid var(--amber)}
+.page-head{--ph-h:clamp(230px,17vw,400px);min-height:var(--ph-h);display:flex;align-items:center;background:linear-gradient(90deg,#0c0d0f 0,#0c0d0f calc(100% - var(--ph-h)*3.05),#0c0d0f00 calc(100% - var(--ph-h)*1.55)),url(photo-page.jpg) right center/auto 100% no-repeat,#0c0d0f;color:#fff;padding:36px 0}
 .page-head .wrap{width:100%}
 .page-head h1{font-size:clamp(2.3rem,5vw,3.6rem)}
 .page-head .lede{color:#cfd3d9;margin:0}
