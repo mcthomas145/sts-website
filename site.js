@@ -211,3 +211,109 @@ document.addEventListener("submit", async (e) => {
   }
   const fm = $("#findMake"); if (fm) fm.insertAdjacentHTML("beforeend", [...new Set(UNITS.map((u) => u.make).filter(Boolean))].sort().map((m) => `<option>${esc(m)}</option>`).join(""));
 })();
+
+// ---------- chat ----------
+// During chat hours the visitor talks to a salesperson live. Outside them the same button opens the contact form.
+(() => {
+  const KEY = "stsChat";
+  const store = { get() { try { return sessionStorage.getItem(KEY); } catch { return null; } }, set(v) { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch {} } };
+  let id = store.get(), last = 0, state = "", timer = null, unread = 0, lastStatus = "";
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "chatbtn"; btn.id = "chatBtn"; btn.setAttribute("aria-expanded", "false"); btn.innerHTML = '<span>Chat</span><i hidden></i>';
+  const box = document.createElement("section"); box.className = "chatbox"; box.id = "chatBox"; box.hidden = true; box.setAttribute("aria-label", "Chat with Supreme Truck Sales");
+  box.innerHTML = '<header><b>Chat with us</b><button type="button" data-chat="hide" aria-label="Close chat window">\u00d7</button></header><div class="cb"></div>';
+  document.body.append(btn, box);
+  const body = () => $(".cb", box);
+  const unitNow = () => Number(new URLSearchParams(location.search).get("unit")) || null;
+  const call = async (path, opt) => { const r = await fetch(WORKER_URL + "/api/public/chat" + path, opt && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(opt) }); const d = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, d }; };
+  const setUnread = (n) => { unread = n; $("i", btn).hidden = !n; };
+
+  function showOffline(hours) {
+    state = "offline";
+    body().innerHTML = `<p class="cnote">Live chat is closed right now${hours ? ". Chat hours: " + esc(hours) : ""}. Send us a message and we will get back to you.</p>${leadForm(unitNow())}`;
+    fillPicks(box, unitNow());
+  }
+  function showStart() {
+    state = "start";
+    body().innerHTML = `<form data-chat-start><p class="cnote">Someone from our sales team will join you here.</p>
+      <label>Name<input name="name" required autocomplete="name"></label>
+      <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel"></label>
+      <label>What can we help with?<textarea name="message" rows="3" required maxlength="1000"></textarea></label>
+      <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="msg" role="status"></div><button class="btn">Start chat</button>
+      <p class="consent">We ask for your number so we can call if the chat drops. Chat messages are kept with your inquiry. See our <a href="privacy.html">privacy policy</a>.</p></form>`;
+    const f = $("input", body()); if (f) f.focus();
+  }
+  function showChat() {
+    state = "chat"; last = 0;
+    body().innerHTML = `<div class="clog" aria-live="polite"></div><p class="cstat" role="status"></p>
+      <form data-chat-send><input name="body" maxlength="1000" autocomplete="off" placeholder="Type a message" aria-label="Message"><button class="btn">Send</button></form>
+      <p class="cend"><button type="button" data-chat="end">End chat</button></p>`;
+  }
+  function add(m) {
+    const log = $(".clog", box); if (!log) return;
+    const el = document.createElement("div"); el.className = "cm " + m.sender;
+    el.textContent = m.body;
+    if (m.sender === "staff" && m.who) { const w = document.createElement("span"); w.textContent = m.who; el.prepend(w); }
+    log.append(el); log.scrollTop = log.scrollHeight;
+  }
+  function setStatus(d) {
+    const st = $(".cstat", box), form = $("[data-chat-send]", box), end = $(".cend", box); if (!st) return;
+    const live = d.status === "waiting" || d.status === "active";
+    st.textContent = d.status === "waiting" ? "Connecting you with someone on our team\u2026" : d.status === "active" ? "You are chatting with " + (d.with || "our team") + "." : "";
+    if (form) form.hidden = !live; if (end) end.hidden = !live;
+    if (!live && lastStatus !== d.status && !$(".cnew", box)) { const p = document.createElement("p"); p.className = "cnew"; p.innerHTML = '<button type="button" class="btn line" data-chat="new">Start a new chat</button>'; body().append(p); }
+    lastStatus = d.status;
+  }
+  async function poll() {
+    if (!id) return;
+    try {
+      const r = await call("/" + id + "?after=" + last);
+      if (r.status === 404) { id = null; store.set(null); stop(); if (!box.hidden) open(); return; }
+      if (!r.ok) return;
+      if (state !== "chat") showChat();
+      for (const m of r.d.messages) { add(m); last = m.id; if (box.hidden && m.sender !== "visitor") setUnread(unread + 1); }
+      setStatus(r.d);
+      if (r.d.status !== "waiting" && r.d.status !== "active") { stop(); store.set(null); id = null; }
+    } catch {}
+  }
+  function start() { stop(); const tick = async () => { await poll(); if (id) timer = setTimeout(tick, document.hidden ? 6000 : 2500); }; tick(); }
+  function stop() { clearTimeout(timer); timer = null; }
+  async function open() {
+    box.hidden = false; btn.setAttribute("aria-expanded", "true"); setUnread(0);
+    if (id) { if (state !== "chat") { showChat(); start(); } const i = $("[data-chat-send] input", box); if (i) i.focus(); return; }
+    if (state === "chat" || state === "start" || state === "offline") return; // keep what is already showing
+    body().innerHTML = '<p class="cnote">One moment\u2026</p>';
+    try { const r = await call("/status"); r.ok && r.d.open ? showStart() : showOffline(r.d.hours); } catch { showOffline(""); }
+  }
+  btn.addEventListener("click", () => { if (box.hidden) open(); else { box.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
+  box.addEventListener("click", async (e) => {
+    const a = e.target.closest("[data-chat]"); if (!a) return;
+    if (a.dataset.chat === "hide") { box.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus(); }
+    if (a.dataset.chat === "end" && id) { a.disabled = true; try { await call("/" + id + "/end", {}); } catch {} await poll(); }
+    if (a.dataset.chat === "new") { state = ""; lastStatus = ""; open(); }
+  });
+  box.addEventListener("submit", async (e) => {
+    const f = e.target;
+    if (f.matches("[data-chat-start]")) {
+      e.preventDefault();
+      const msg = $(".msg", f), b = $("button", f), data = Object.fromEntries(new FormData(f));
+      data.unit_id = unitNow(); data.page = location.pathname.split("/").pop() || "home";
+      b.disabled = true; msg.textContent = "Starting\u2026";
+      try {
+        const r = await call("", data);
+        if (r.status === 409 && r.d.closed) return showOffline(r.d.hours);
+        if (!r.ok || !r.d.id) throw new Error(r.d.error || "The chat did not start. Please try again or call us.");
+        id = r.d.id; store.set(id); lastStatus = ""; showChat(); start();
+      } catch (err) { msg.textContent = err.message; b.disabled = false; }
+    }
+    if (f.matches("[data-chat-send]")) {
+      e.preventDefault();
+      const i = $("input", f), text = i.value.trim(); if (!text || !id) return;
+      i.value = "";
+      try { const r = await call("/" + id + "/msg", { body: text }); if (!r.ok) { i.value = text; $(".cstat", box).textContent = r.d.error || "That did not send. Try again."; } else { stop(); start(); } } catch { i.value = text; }
+      i.focus();
+    }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden && box.contains(document.activeElement)) { box.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus(); } });
+  if (id) { showChat(); start(); } // a chat was already under way on another page
+})();
