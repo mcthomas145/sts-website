@@ -90,12 +90,27 @@ function drawInventory() {
 function drawSoon(list) {
   const sec = $("#soonSection"); if (!sec) return;
   sec.hidden = !list.length; $("#soon").innerHTML = list.map(card).join(""); watch(document);
+  if (list.length && location.hash === "#soonSection" && !sec.dataset.jumped) { sec.dataset.jumped = 1; sec.scrollIntoView(); }
 }
+// Home page: the newest truck's photo fills the top, and a short list of trucks links into the inventory.
 function drawFeatured() {
-  const el = $("#featured"); if (!el) return;
-  const sale = forSale();
-  el.innerHTML = sale.length ? `<div class="grid">${sale.slice(0, 4).map(card).join("")}</div>` : emptyMsg;
-  drawSoon(comingSoon().slice(0, 4));
+  const el = $("#lot"); if (!el) return;
+  const sale = forSale(), soon = comingSoon().length;
+  const row = (u) => `<a class="lotrow" href="inventory.html?unit=${u.id}">
+    <span class="th">${u.photos.length ? `<img src="${esc(small(u)[0])}" alt="" loading="lazy" decoding="async">` : ""}</span>
+    <span class="tx"><b>${esc(title(u))}</b><span>${esc([u.stock_no ? "Unit #" + u.stock_no : "", u.mileage != null ? Number(u.mileage).toLocaleString() + " mi" : "", u.status !== "Available" ? u.status : ""].filter(Boolean).join(" \u00b7 "))}</span></span>
+    <span class="pr">${u.price != null ? money(u.price) : "Call for price"}</span></a>`;
+  el.innerHTML = sale.length ? sale.slice(0, 4).map(row).join("") : emptyMsg;
+  if (sale.length) $("#lotCount").textContent = sale.length === 1 ? "One truck for sale today." : `${sale.length} trucks for sale today.${sale.length > 4 ? " Here are the newest." : ""}`;
+  const sl = $("#soonLine");
+  if (soon) { sl.hidden = false; sl.innerHTML = `<a href="inventory.html#soonSection">${soon === 1 ? "One more truck is" : soon + " more trucks are"} arriving soon</a>`; }
+  const pic = sale.find((u) => u.photos.length);
+  if (pic) {
+    const im = $("#heroImg"), cap = $("#heroCap");
+    im.onload = () => $("#hero").classList.add("has-img");
+    im.src = pic.photos[0];
+    cap.hidden = false; cap.href = "inventory.html?unit=" + pic.id; cap.textContent = `Pictured: ${title(pic)}${pic.stock_no ? ", unit #" + pic.stock_no : ""}`;
+  }
 }
 function vehicleSchema() {
   const sale = forSale(); // trucks that are not for sale yet are left out of what Google reads as offers

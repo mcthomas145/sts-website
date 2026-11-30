@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=23a7f0f4">
+<link rel="stylesheet" href="site.css?v=f0f579aa">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AutoDealer", "@id": "https://ststrucksales.com/#dealer", "name": "Supreme Truck Sales", "alternateName": "STS", "url": "https://ststrucksales.com/", "telephone": "+1-765-615-3322", "email": "info@ststrucksales.com", "logo": "https://ststrucksales.com/logo-full.png", "image": "https://ststrucksales.com/og.png", "description": "Used Class 8 semi trucks for sale in Anderson, Indiana. Sleepers and day cabs, shown by appointment, with delivery available.", "address": {"@type": "PostalAddress", "addressLocality": "Anderson", "addressRegion": "IN", "addressCountry": "US"}, "areaServed": [{"@type": "State", "name": "Indiana"}, {"@type": "Country", "name": "United States"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Supreme Truck Sales", "alternateName": "STS", "url": "https://ststrucksales.com/"}</script>
 </head>
@@ -35,21 +35,31 @@
 <main id="main">
 
 
-<div class="hero"><div class="wrap">
-  <h1>Used semi trucks, ready to work</h1>
-  <p class="lede">Supreme Truck Sales is a Class 8 truck dealer in Anderson, Indiana. See what is on the lot, then call or send a message about the truck you want to look at.</p>
+<div class="hero home" id="hero">
+  <img class="hero-img" id="heroImg" alt="" decoding="async">
+  <div class="wrap">
+    <h1>Used semi trucks, ready to work</h1>
+    <p class="lede">Supreme Truck Sales is a Class 8 truck dealer in Anderson, Indiana. Come see a truck in person and bring your mechanic. We prepare the bill of sale and title paperwork.</p>
+    <div class="acts"><a class="btn" href="inventory.html">See the trucks</a><a class="btn line" href="contact.html">Book a showing</a></div>
+  </div>
+  <a class="hero-cap" id="heroCap" hidden></a>
+</div>
+
+<div class="facts"><div class="wrap">
+  <div><b>Anderson, Indiana</b><span>Where the trucks are shown</span></div>
+  <div><b>By appointment</b><span>Call or message to set a time</span></div>
+  <div><b>Three ways to pay</b><span>Cash, your lender or ours</span></div>
+  <div><b>Delivery available</b><span>Quoted before you commit</span></div>
 </div></div>
 
-<section><div class="wrap">
-  <h2>On the lot now</h2>
-  <p class="lede">Our newest listings. Quote the unit number when you call.</p>
-  <div id="featured" style="margin-top:24px"></div>
-  <p style="margin-top:22px"><a class="btn line" href="inventory.html">See all inventory</a></p>
-</div></section>
-<section id="soonSection" hidden><div class="wrap">
-  <h2>Coming soon</h2>
-  <p class="lede">An early look at trucks on their way to us. These are not for sale yet. Ask about one and we will contact you when it is ready.</p>
-  <div class="grid" id="soon" style="margin-top:24px"></div>
+<section><div class="wrap lotwrap">
+  <div>
+    <h2>On the lot now</h2>
+    <p class="lede" id="lotCount">A few of the trucks for sale today.</p>
+    <p><a class="btn line" href="inventory.html">See all trucks</a></p>
+    <p id="soonLine" hidden></p>
+  </div>
+  <div id="lot" class="lot"></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -103,6 +113,6 @@
   </div>
   <div class="fine"><span>© 2026 Supreme Truck Sales. All trucks are subject to prior sale. Listing details are believed accurate but are not guaranteed; confirm with us before you buy.</span><a class="staff" href="https://sts-dealer.matt-c78.workers.dev/" rel="nofollow">Login</a></div>
 </div></footer>
-<script src="site.js?v=e1759c87" defer></script>
+<script src="site.js?v=dfb90793" defer></script>
 </body>
 </html>
