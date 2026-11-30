@@ -212,6 +212,25 @@ document.addEventListener("submit", async (e) => {
   const fm = $("#findMake"); if (fm) fm.insertAdjacentHTML("beforeend", [...new Set(UNITS.map((u) => u.make).filter(Boolean))].sort().map((m) => `<option>${esc(m)}</option>`).join(""));
 })();
 
+// Phone fields tidy themselves to (xxx) xxx - xxxx as the visitor types.
+function fmtPhone(v) {
+  let d = String(v).replace(/\D/g, ""); if (d.length > 10 && d[0] === "1") d = d.slice(1); d = d.slice(0, 10);
+  if (!d) return "";
+  if (d.length < 4) return "(" + d;
+  if (d.length < 7) return "(" + d.slice(0, 3) + ") " + d.slice(3);
+  return "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + " - " + d.slice(6);
+}
+document.addEventListener("input", (e) => {
+  const t = e.target; if (!t.matches || !t.matches('input[name="phone"]')) return;
+  const atEnd = t.selectionStart === t.value.length, next = fmtPhone(t.value);
+  if (next === t.value) return;
+  const digitsBefore = t.value.slice(0, t.selectionStart).replace(/\D/g, "").length;
+  t.value = next;
+  if (atEnd) return;
+  let pos = 0, seen = 0; while (pos < next.length && seen < digitsBefore) { if (/\d/.test(next[pos])) seen++; pos++; }
+  try { t.setSelectionRange(pos, pos); } catch {}
+});
+
 // ---------- chat ----------
 // During chat hours the visitor talks to a salesperson live. Outside them the same button opens the contact form.
 (() => {
