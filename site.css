@@ -173,6 +173,7 @@ dl.spec dt{color:var(--muted)}dl.spec dd{margin:0;font-weight:600}
 /* footer */
 footer{background:#14161a;color:#cfd3d9;padding:44px 0 28px;font-size:.96rem}
 footer .cols4{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:30px}
+footer .cols4>div:first-child{align-self:center}footer .cols4>div:first-child p{margin:0}
 footer h3{color:#fff;font-size:1.15rem;text-transform:uppercase}
 footer a{color:#cfd3d9}footer ul{list-style:none;margin:0;padding:0}footer li{margin-bottom:6px}
 footer .fine{border-top:1px solid #ffffff22;margin-top:28px;padding-top:16px;font-size:.86rem;display:flex;gap:24px;align-items:baseline;justify-content:space-between}
@@ -222,5 +223,7 @@ footer .fine{border-top:1px solid #ffffff22;margin-top:28px;padding-top:16px;fon
 .chatbox form[data-chat-send] .btn{margin:0;width:auto;padding:10px 16px}
 .cend{margin:8px 0 0;text-align:right}.cend button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.85rem;padding:0}
 .cnew{margin:10px 0 0}
-@media (max-width:520px){.chatbtn{right:12px;bottom:12px}.chatbox{right:12px;bottom:72px}}
+/* keep the footer's last line clear of the chat button */
+footer .fine{padding-right:128px}
+@media (max-width:520px){.chatbtn{right:12px;bottom:12px}.chatbox{right:12px;bottom:72px}footer .fine{padding-right:0}footer{padding-bottom:78px}}
 @media print{.chatbtn,.chatbox{display:none}}
