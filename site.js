@@ -24,7 +24,9 @@ const chev = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden
 const arrows = (u) => u.photos.length > 1 ? `<button type="button" class="pnav prev" data-nav="-1" aria-label="Previous photo">${chev(-1)}</button><button type="button" class="pnav next" data-nav="1" aria-label="Next photo">${chev(1)}</button>` : "";
 // Photos sit side by side in a strip that slides. Only the first one loads up front;
 // the ones either side of the photo on screen are fetched ahead of time so sliding never waits.
-const track = (u, cls) => `<div class="trk">${u.photos.map((p, i) => `<img ${i ? "data-src" : "src"}="${esc(p)}" alt="${i ? "" : esc(title(u))}"${cls ? ` class="${cls}"` : ""} draggable="false">`).join("")}</div>`;
+// Cards use the small copy of each photo (u.thumbs); the truck's own window uses the full-size one.
+const small = (u) => (u.thumbs && u.thumbs.length === u.photos.length ? u.thumbs : u.photos);
+const track = (u, list) => `<div class="trk">${list.map((p, i) => `<img ${i ? "data-src" : "src"}="${esc(p)}" alt="${i ? "" : esc(title(u))}" decoding="async" draggable="false">`).join("")}</div>`;
 function warm(gal, i) {
   const im = gal.querySelectorAll(".trk img"), n = im.length;
   for (const k of [i, i + 1, i - 1]) { const el = im[((k % n) + n) % n]; if (el && el.dataset.src) { el.src = el.dataset.src; delete el.dataset.src; } }
@@ -50,8 +52,10 @@ document.addEventListener("scroll", (e) => {
   if (g && i !== Number(g.dataset.i)) mark(g, i);
 }, true);
 // fetch the neighbouring photos as soon as a card is on screen
-const seen = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { warm(x.target, 0); seen.unobserve(x.target); } }), { rootMargin: "200px" }) : null;
-const watch = (root) => root.querySelectorAll("[data-gal]").forEach((g) => (seen ? seen.observe(g) : warm(g, 0)));
+// ...but only once its first photo has arrived, so the extras never slow down what the visitor sees first
+const afterFirst = (g) => { const f = $(".trk img", g); if (!f) return; f.complete ? warm(g, 0) : f.addEventListener("load", () => warm(g, 0), { once: true }); };
+const seen = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { afterFirst(x.target); seen.unobserve(x.target); } }), { rootMargin: "200px" }) : null;
+const watch = (root) => root.querySelectorAll("[data-gal]").forEach((g) => (seen ? seen.observe(g) : afterFirst(g)));
 const ico = (d) => `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICON = {
   miles: ico('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'),
@@ -63,7 +67,7 @@ function card(u) {
   const specs = [["miles", u.mileage != null ? Number(u.mileage).toLocaleString() + " mi" : ""], ["engine", [u.engine, u.hp ? u.hp + " hp" : ""].filter(Boolean).join(", ")], ["trans", u.transmission], ["cab", u.config]].filter((x) => x[1]);
   const n = u.photos.length;
   return `<div class="tc" data-id="${u.id}" role="link" tabindex="0">
-    <div class="ph" data-gal="${u.id}" data-i="0">${n ? `${track(u)}${arrows(u)}${n > 1 ? `<div class="dots">${u.photos.map((p, i) => `<span${i ? "" : ' class="on"'}></span>`).join("")}</div>` : ""}` : "Photos coming soon"}${u.status !== "Available" ? `<span class="flag">${esc(u.status)}</span>` : ""}</div>
+    <div class="ph" data-gal="${u.id}" data-i="0">${n ? `${track(u, small(u))}${arrows(u)}${n > 1 ? `<div class="dots">${u.photos.map((p, i) => `<span${i ? "" : ' class="on"'}></span>`).join("")}</div>` : ""}` : "Photos coming soon"}${u.status !== "Available" ? `<span class="flag">${esc(u.status)}</span>` : ""}</div>
     <div class="bd">${u.stock_no ? `<div class="unit">Unit #${esc(u.stock_no)}</div>` : ""}<div class="ttl">${esc(title(u))}</div>
     <ul class="specs">${specs.map(([k, v]) => `<li>${ICON[k]}<span>${esc(v)}</span></li>`).join("")}</ul>
     <div class="price">${u.price != null ? money(u.price) : isSoon(u) ? "Price to be announced" : "Call for price"}</div>
@@ -131,7 +135,7 @@ function openUnit(id) {
   $("#modal").innerHTML = `<div class="overlay" data-close><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title(u))}">
     <div class="mh"><h2>${esc(title(u))}</h2><button class="btn line" data-close>Close</button></div>
     <div class="cols"><div>
-      ${u.photos.length ? `<div class="gal" data-gal="${u.id}" data-i="0">${track(u)}${arrows(u)}</div>${u.photos.length > 1 ? `<div class="thumbs">${u.photos.map((p, i) => `<button class="${i ? "" : "on"}" data-photo="${i}" aria-label="Photo ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}` : `<div class="big tc"><div class="ph" style="height:100%">Photos coming soon</div></div>`}
+      ${u.photos.length ? `<div class="gal" data-gal="${u.id}" data-i="0">${track(u, u.photos)}${arrows(u)}</div>${u.photos.length > 1 ? `<div class="thumbs">${small(u).map((p, i) => `<button class="${i ? "" : "on"}" data-photo="${i}" aria-label="Photo ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}` : `<div class="big tc"><div class="ph" style="height:100%">Photos coming soon</div></div>`}
       ${u.description ? `<h3>About this truck</h3><p class="pre">${esc(u.description)}</p>` : ""}
       ${u.features.length ? `<h3>Features</h3><ul>${u.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
       ${u.warranty ? `<h3>Warranty</h3><p class="pre">${esc(u.warranty)}</p>` : ""}
