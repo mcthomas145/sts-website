@@ -22,15 +22,36 @@ function fillDealer() {
 
 const chev = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const arrows = (u) => u.photos.length > 1 ? `<button type="button" class="pnav prev" data-nav="-1" aria-label="Previous photo">${chev(-1)}</button><button type="button" class="pnav next" data-nav="1" aria-label="Next photo">${chev(1)}</button>` : "";
-function showPhoto(gal, i) {
-  const u = UNITS.find((x) => x.id === Number(gal.dataset.gal)); if (!u) return;
-  const n = u.photos.length; i = ((i % n) + n) % n; gal.dataset.i = i;
-  $("img", gal).src = u.photos[i];
+// Photos sit side by side in a strip that slides. Only the first one loads up front;
+// the ones either side of the photo on screen are fetched ahead of time so sliding never waits.
+const track = (u, cls) => `<div class="trk">${u.photos.map((p, i) => `<img ${i ? "data-src" : "src"}="${esc(p)}" alt="${i ? "" : esc(title(u))}"${cls ? ` class="${cls}"` : ""} draggable="false">`).join("")}</div>`;
+function warm(gal, i) {
+  const im = gal.querySelectorAll(".trk img"), n = im.length;
+  for (const k of [i, i + 1, i - 1]) { const el = im[((k % n) + n) % n]; if (el && el.dataset.src) { el.src = el.dataset.src; delete el.dataset.src; } }
+}
+function mark(gal, i) {
+  gal.dataset.i = i; warm(gal, i);
   gal.querySelectorAll(".dots span").forEach((d, k) => d.classList.toggle("on", k === i));
   const th = gal.parentNode.querySelectorAll(".thumbs button");
   th.forEach((b, k) => b.classList.toggle("on", k === i));
-  if (th[i]) th[i].scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (th[i]) { const box = th[i].parentNode; box.scrollLeft = th[i].offsetLeft - box.offsetLeft - (box.clientWidth - th[i].offsetWidth) / 2; }
 }
+function showPhoto(gal, i) {
+  const t = $(".trk", gal); if (!t) return;
+  const n = t.children.length, from = Number(gal.dataset.i) || 0; i = ((i % n) + n) % n;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  mark(gal, i);
+  t.scrollTo({ left: i * t.clientWidth, behavior: still || Math.abs(i - from) > 1 ? "instant" : "smooth" });
+}
+// swiping or trackpad scrolling moves the strip directly; keep the dots and thumbnails in step
+document.addEventListener("scroll", (e) => {
+  const t = e.target; if (!t.classList || !t.classList.contains("trk") || !t.clientWidth) return;
+  const g = t.closest("[data-gal]"), i = Math.round(t.scrollLeft / t.clientWidth);
+  if (g && i !== Number(g.dataset.i)) mark(g, i);
+}, true);
+// fetch the neighbouring photos as soon as a card is on screen
+const seen = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { warm(x.target, 0); seen.unobserve(x.target); } }), { rootMargin: "200px" }) : null;
+const watch = (root) => root.querySelectorAll("[data-gal]").forEach((g) => (seen ? seen.observe(g) : warm(g, 0)));
 const ico = (d) => `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICON = {
   miles: ico('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'),
@@ -42,7 +63,7 @@ function card(u) {
   const specs = [["miles", u.mileage != null ? Number(u.mileage).toLocaleString() + " mi" : ""], ["engine", [u.engine, u.hp ? u.hp + " hp" : ""].filter(Boolean).join(", ")], ["trans", u.transmission], ["cab", u.config]].filter((x) => x[1]);
   const n = u.photos.length;
   return `<div class="tc" data-id="${u.id}" role="link" tabindex="0">
-    <div class="ph" data-gal="${u.id}" data-i="0">${n ? `<img src="${esc(u.photos[0])}" alt="${esc(title(u))}" loading="lazy">${arrows(u)}${n > 1 ? `<div class="dots">${u.photos.map((p, i) => `<span${i ? "" : ' class="on"'}></span>`).join("")}</div>` : ""}` : "Photos coming soon"}${u.status !== "Available" ? `<span class="flag">${esc(u.status)}</span>` : ""}</div>
+    <div class="ph" data-gal="${u.id}" data-i="0">${n ? `${track(u)}${arrows(u)}${n > 1 ? `<div class="dots">${u.photos.map((p, i) => `<span${i ? "" : ' class="on"'}></span>`).join("")}</div>` : ""}` : "Photos coming soon"}${u.status !== "Available" ? `<span class="flag">${esc(u.status)}</span>` : ""}</div>
     <div class="bd">${u.stock_no ? `<div class="unit">Unit #${esc(u.stock_no)}</div>` : ""}<div class="ttl">${esc(title(u))}</div>
     <ul class="specs">${specs.map(([k, v]) => `<li>${ICON[k]}<span>${esc(v)}</span></li>`).join("")}</ul>
     <div class="price">${u.price != null ? money(u.price) : isSoon(u) ? "Price to be announced" : "Call for price"}</div>
@@ -64,7 +85,7 @@ function drawInventory() {
 }
 function drawSoon(list) {
   const sec = $("#soonSection"); if (!sec) return;
-  sec.hidden = !list.length; $("#soon").innerHTML = list.map(card).join("");
+  sec.hidden = !list.length; $("#soon").innerHTML = list.map(card).join(""); watch(document);
 }
 function drawFeatured() {
   const el = $("#featured"); if (!el) return;
@@ -110,7 +131,7 @@ function openUnit(id) {
   $("#modal").innerHTML = `<div class="overlay" data-close><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title(u))}">
     <div class="mh"><h2>${esc(title(u))}</h2><button class="btn line" data-close>Close</button></div>
     <div class="cols"><div>
-      ${u.photos.length ? `<div class="gal" data-gal="${u.id}" data-i="0"><img class="big" id="big" src="${esc(u.photos[0])}" alt="${esc(title(u))}">${arrows(u)}</div>${u.photos.length > 1 ? `<div class="thumbs">${u.photos.map((p, i) => `<button class="${i ? "" : "on"}" data-photo="${i}" aria-label="Photo ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}` : `<div class="big tc"><div class="ph" style="height:100%">Photos coming soon</div></div>`}
+      ${u.photos.length ? `<div class="gal" data-gal="${u.id}" data-i="0">${track(u)}${arrows(u)}</div>${u.photos.length > 1 ? `<div class="thumbs">${u.photos.map((p, i) => `<button class="${i ? "" : "on"}" data-photo="${i}" aria-label="Photo ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}` : `<div class="big tc"><div class="ph" style="height:100%">Photos coming soon</div></div>`}
       ${u.description ? `<h3>About this truck</h3><p class="pre">${esc(u.description)}</p>` : ""}
       ${u.features.length ? `<h3>Features</h3><ul>${u.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
       ${u.warranty ? `<h3>Warranty</h3><p class="pre">${esc(u.warranty)}</p>` : ""}
@@ -121,21 +142,12 @@ function openUnit(id) {
     </div></div></div></div>`;
   document.title = `${title(u)} for sale | Supreme Truck Sales`;
   fillPicks($("#modal"), u.id);
+  const mg = $("#modal [data-gal]"); if (mg) warm(mg, 0);
   history.replaceState(null, "", "inventory.html?unit=" + u.id);
 }
 function closeUnit() { if (!$("#modal") || !$("#modal").innerHTML) return; $("#modal").innerHTML = ""; if (location.search.includes("unit=")) history.replaceState(null, "", location.pathname); document.title = document.body.dataset.title || document.title; }
 
-// swipe left or right on a photo (phones and tablets)
-let swipeX = null, swiped = 0;
-document.addEventListener("touchstart", (e) => { swipeX = e.target.closest("[data-gal]") ? e.touches[0].clientX : null; }, { passive: true });
-document.addEventListener("touchend", (e) => {
-  const g = e.target.closest("[data-gal]"); if (!g || swipeX == null) return;
-  const dx = e.changedTouches[0].clientX - swipeX; swipeX = null;
-  if (Math.abs(dx) < 40 || !$(".pnav", g)) return;
-  swiped = Date.now(); showPhoto(g, Number(g.dataset.i) + (dx < 0 ? 1 : -1));
-}, { passive: true });
 document.addEventListener("click", (e) => {
-  if (Date.now() - swiped < 500) return;
   const nv = e.target.closest("[data-nav]");
   if (nv) { const g = nv.closest("[data-gal]"); showPhoto(g, Number(g.dataset.i) + Number(nv.dataset.nav)); return; }
   const c = e.target.closest(".tc[data-id]");
