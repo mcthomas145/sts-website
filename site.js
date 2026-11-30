@@ -236,7 +236,8 @@ document.addEventListener("input", (e) => {
 (() => {
   const KEY = "stsChat";
   const store = { get() { try { return sessionStorage.getItem(KEY); } catch { return null; } }, set(v) { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch {} } };
-  let id = store.get(), last = 0, state = "", timer = null, unread = 0, lastStatus = "";
+  let id = store.get(), last = 0, state = "", timer = null, unread = 0, lastStatus = "", polling = false;
+  const shown = new Set(); // message ids already on screen, so one message can never be drawn twice
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "chatbtn"; btn.id = "chatBtn"; btn.setAttribute("aria-expanded", "false"); btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.6 4.1a.6.6 0 0 1-1-.45V16A2.5 2.5 0 0 1 4 13.5z" fill="currentColor"/></svg><span>Chat</span><i hidden></i>';
   const box = document.createElement("section"); box.className = "chatbox"; box.id = "chatBox"; box.hidden = true; box.setAttribute("aria-label", "Chat with Supreme Truck Sales");
   box.innerHTML = '<header><b>Chat with us</b><button type="button" data-chat="hide" aria-label="Close chat window">\u00d7</button></header><div class="cb"></div>';
@@ -264,7 +265,7 @@ document.addEventListener("input", (e) => {
     const f = $("input", body()); if (f) f.focus();
   }
   function showChat() {
-    state = "chat"; last = 0;
+    state = "chat"; last = 0; shown.clear();
     body().innerHTML = `<div class="clog" aria-live="polite"></div><p class="cstat" role="status"></p>
       <form data-chat-send><input name="body" maxlength="1000" autocomplete="off" placeholder="Type a message" aria-label="Message"><button class="btn">Send</button></form>
       <p class="cend"><button type="button" data-chat="end">End chat</button></p>`;
@@ -285,16 +286,17 @@ document.addEventListener("input", (e) => {
     lastStatus = d.status;
   }
   async function poll() {
-    if (!id) return;
+    if (!id || polling) return; // never run two checks at once
+    polling = true;
     try {
       const r = await call("/" + id + "?after=" + last);
       if (r.status === 404) { id = null; store.set(null); stop(); if (!box.hidden) open(); return; }
       if (!r.ok) return;
       if (state !== "chat") showChat();
-      for (const m of r.d.messages) { add(m); last = m.id; if (box.hidden && m.sender !== "visitor") setUnread(unread + 1); }
+      for (const m of r.d.messages) { if (shown.has(m.id)) continue; shown.add(m.id); add(m); last = Math.max(last, m.id); if (box.hidden && m.sender !== "visitor") setUnread(unread + 1); }
       setStatus(r.d);
       if (r.d.status !== "waiting" && r.d.status !== "active") { stop(); store.set(null); id = null; }
-    } catch {}
+    } catch {} finally { polling = false; }
   }
   function start() { stop(); const tick = async () => { await poll(); if (id) timer = setTimeout(tick, document.hidden ? 6000 : 2500); }; tick(); }
   function stop() { clearTimeout(timer); timer = null; }
