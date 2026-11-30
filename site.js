@@ -218,7 +218,7 @@ document.addEventListener("submit", async (e) => {
   const KEY = "stsChat";
   const store = { get() { try { return sessionStorage.getItem(KEY); } catch { return null; } }, set(v) { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch {} } };
   let id = store.get(), last = 0, state = "", timer = null, unread = 0, lastStatus = "";
-  const btn = document.createElement("button"); btn.type = "button"; btn.className = "chatbtn"; btn.id = "chatBtn"; btn.setAttribute("aria-expanded", "false"); btn.innerHTML = '<span>Chat</span><i hidden></i>';
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "chatbtn"; btn.id = "chatBtn"; btn.setAttribute("aria-expanded", "false"); btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.6 4.1a.6.6 0 0 1-1-.45V16A2.5 2.5 0 0 1 4 13.5z" fill="currentColor"/></svg><span>Chat</span><i hidden></i>';
   const box = document.createElement("section"); box.className = "chatbox"; box.id = "chatBox"; box.hidden = true; box.setAttribute("aria-label", "Chat with Supreme Truck Sales");
   box.innerHTML = '<header><b>Chat with us</b><button type="button" data-chat="hide" aria-label="Close chat window">\u00d7</button></header><div class="cb"></div>';
   document.body.append(btn, box);

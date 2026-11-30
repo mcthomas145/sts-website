@@ -192,7 +192,7 @@ footer .fine{border-top:1px solid #ffffff22;margin-top:28px;padding-top:16px;fon
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* chat */
-.chatbtn{position:fixed;right:20px;bottom:20px;z-index:30;background:var(--amber);color:#fff;border:0;border-radius:999px;padding:13px 22px;font:600 1rem var(--body);cursor:pointer;box-shadow:0 6px 20px #0008}
+.chatbtn{display:inline-flex;align-items:center;gap:9px;position:fixed;right:20px;bottom:20px;z-index:30;background:var(--amber);color:#fff;border:0;border-radius:999px;padding:13px 22px;font:600 1rem var(--body);cursor:pointer;box-shadow:0 6px 20px #0008}
 .chatbtn:hover{background:#e2562f}.chatbtn:focus-visible,.chatbox button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .chatbtn i{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--amber)}
 .chatbox{position:fixed;right:20px;bottom:84px;z-index:31;width:min(380px,calc(100vw - 24px));max-height:min(640px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--field-line);border-radius:14px;box-shadow:0 14px 44px #000a;overflow:hidden}
