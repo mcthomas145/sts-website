@@ -135,9 +135,9 @@ function fillPicks(root = document, checked = 0) {
 }
 function leadForm(unitId) {
   return `<form data-lead ${unitId ? `data-unit="${unitId}"` : ""}>
-    <label>Name<input name="name" required autocomplete="name"></label>
+    <div class="two"><label>First name<input name="first_name" required autocomplete="given-name"></label><label>Last name<input name="last_name" required autocomplete="family-name"></label></div>
     <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel"></label>
-    <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
     <fieldset class="pick" data-pick hidden><legend>${unitId ? "Interested in other trucks too? Tick them" : "Which trucks are you interested in? (optional)"}</legend><div class="picklist"></div></fieldset>
     <label>Message (optional)<textarea name="message" rows="3"></textarea></label>
     <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -188,6 +188,9 @@ document.addEventListener("submit", async (e) => {
   e.preventDefault();
   const fd = new FormData(f), msg = $(".msg", f), btn = $("button", f), body = Object.fromEntries(fd);
   delete body.unit;
+  if (!String(body.first_name || "").trim() || !String(body.last_name || "").trim()) { msg.textContent = "Enter your first and last name."; return; }
+  body.name = (body.first_name.trim() + " " + body.last_name.trim()).trim(); // the lead keeps one full name
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(body.email || "").trim())) { msg.textContent = "Enter a valid email address."; return; }
   body.unit_ids = [...new Set([f.dataset.unit, ...fd.getAll("unit")].filter(Boolean).map(Number))];
   if (body.unit_ids.length) body.unit_id = body.unit_ids[0];
   if (f.dataset.topic) body.message = `[${f.dataset.topic}] ${body.message || ""}`.trim();
