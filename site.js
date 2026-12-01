@@ -24,7 +24,8 @@ if (menu) menu.addEventListener("click", () => { const open = nav.classList.togg
 function fillDealer() {
   const tel = (DEALER.phone || "").replace(/[^\d+]/g, "");
   document.querySelectorAll("[data-phone]").forEach((el) => { if (!tel) return; el.hidden = false; el.href = "tel:" + tel; const t = $("[data-phone-text]", el) || el; t.textContent = (el.dataset.phone || "") + DEALER.phone; });
-  document.querySelectorAll("[data-email]").forEach((el) => { if (!DEALER.email) return; el.hidden = false; el.href = "mailto:" + DEALER.email; el.textContent = DEALER.email; });
+  // The public email is fixed on the site (info@), so a personal address saved in the management system never shows here.
+  document.querySelectorAll("[data-email]").forEach((el) => { el.hidden = false; });
   document.querySelectorAll("[data-address]").forEach((el) => { if (DEALER.address) el.textContent = DEALER.address; });
 }
 
