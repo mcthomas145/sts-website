@@ -263,3 +263,6 @@ footer .fine{padding-right:128px}
 /* photos beside the text on Financing and Delivery */
 .pphoto{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:26px;background:var(--ph)}
 @media (max-width:860px){.page-head{background:linear-gradient(#0c0d0fb8,#0c0d0fb8),url(photo-page.jpg) 88% center/cover no-repeat,#0c0d0f}.cta{background:linear-gradient(#0c0d0f80,#0c0d0f80),url(photo-cta.jpg) 30% 72%/cover no-repeat,#0c0d0f}}
+.req{color:var(--red-ink);font-weight:700}
+.reqnote{font-size:.8rem;color:var(--muted);margin:10px 0 0}
+.chatbox .reqnote{font-size:.7rem;margin-top:6px}

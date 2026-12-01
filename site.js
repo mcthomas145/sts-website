@@ -135,13 +135,13 @@ function fillPicks(root = document, checked = 0) {
 }
 function leadForm(unitId) {
   return `<form data-lead ${unitId ? `data-unit="${unitId}"` : ""}>
-    <div class="two"><label>First name<input name="first_name" required autocomplete="given-name"></label><label>Last name<input name="last_name" required autocomplete="family-name"></label></div>
-    <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel"></label>
-    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <div class="two"><label>First name <span class="req" aria-hidden="true">*</span><input name="first_name" required autocomplete="given-name"></label><label>Last name <span class="req" aria-hidden="true">*</span><input name="last_name" required autocomplete="family-name"></label></div>
+    <label>Phone <span class="req" aria-hidden="true">*</span><input name="phone" required inputmode="tel" autocomplete="tel"></label>
+    <label>Email <span class="req" aria-hidden="true">*</span><input name="email" type="email" required autocomplete="email"></label>
     <fieldset class="pick" data-pick hidden><legend>${unitId ? "Interested in other trucks too? Tick them" : "Which trucks are you interested in? (optional)"}</legend><div class="picklist"></div></fieldset>
     <label>Message (optional)<textarea name="message" rows="3"></textarea></label>
     <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-    <div class="msg" role="status"></div><button class="btn">Send inquiry</button>
+    <p class="reqnote"><span class="req" aria-hidden="true">*</span> Required</p><div class="msg" role="status"></div><button class="btn">Send inquiry</button>
     <p class="consent">By sending this form you agree that we may contact you by phone, text or email about your inquiry. See our <a href="privacy.html">privacy policy</a>.</p></form>`;
 }
 function openUnit(id) {
@@ -266,12 +266,12 @@ document.addEventListener("input", (e) => {
   function showStart() {
     state = "start";
     body().innerHTML = `<form data-chat-start>
-      <div class="two"><label>First name<input name="first_name" required autocomplete="given-name"></label><label>Last name<input name="last_name" required autocomplete="family-name"></label></div>
-      <label>Email<input name="email" type="email" required autocomplete="email"></label>
-      <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel"></label>
-      <label>What can we help with?<textarea name="message" rows="2" required maxlength="1000"></textarea></label>
+      <div class="two"><label>First name <span class="req" aria-hidden="true">*</span><input name="first_name" required autocomplete="given-name"></label><label>Last name <span class="req" aria-hidden="true">*</span><input name="last_name" required autocomplete="family-name"></label></div>
+      <label>Email <span class="req" aria-hidden="true">*</span><input name="email" type="email" required autocomplete="email"></label>
+      <label>Phone <span class="req" aria-hidden="true">*</span><input name="phone" required inputmode="tel" autocomplete="tel"></label>
+      <label>What can we help with? <span class="req" aria-hidden="true">*</span><textarea name="message" rows="2" required maxlength="1000"></textarea></label>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-      <div class="msg" role="status"></div><button class="btn">Start chat</button>
+      <p class="reqnote"><span class="req" aria-hidden="true">*</span> Required</p><div class="msg" role="status"></div><button class="btn">Start chat</button>
       <p class="consent">We ask for your details so we can follow up if the chat drops. We keep a record of the chat. See our <a href="privacy.html">privacy policy</a>.</p></form>`;
     const f = $("input", body()); if (f) f.focus();
   }
