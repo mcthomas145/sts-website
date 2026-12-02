@@ -26,7 +26,7 @@ function fillDealer() {
   document.querySelectorAll("[data-phone]").forEach((el) => { if (!tel) return; el.hidden = false; el.href = "tel:" + tel; const t = $("[data-phone-text]", el) || el; t.textContent = (el.dataset.phone || "") + DEALER.phone; });
   // The public email is fixed on the site (info@), so a personal address saved in the management system never shows here.
   document.querySelectorAll("[data-email]").forEach((el) => { el.hidden = false; });
-  document.querySelectorAll("[data-address]").forEach((el) => { if (DEALER.address) el.textContent = DEALER.address; });
+  // The street address saved in the management system is deliberately not shown on the public site (city only).
 }
 
 const chev = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
