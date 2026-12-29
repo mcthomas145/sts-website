@@ -1,3 +1,58 @@
 {
- "units": {}
+ "units": {
+  "2": {
+   "id": 2,
+   "stock_no": "14325",
+   "vin": "3AKJGLDRXJDJM0715",
+   "type": "Tractor",
+   "year": 2018,
+   "make": "Freightliner",
+   "model": "Cascadia 125",
+   "config": "Sleeper - 72-inch raised roof, 2 bunks",
+   "engine": "Detroit DD15",
+   "hp": 455,
+   "transmission": "Detroit DT12, 12-speed automated (DT12-OA)",
+   "mileage": 684290,
+   "axle": "Tandem (Detroit)",
+   "ratio": "3.08",
+   "suspension": "Air ride",
+   "wheelbase": "228 in",
+   "color": "Blue",
+   "tires": "11R22.5",
+   "price": 32500,
+   "status": "Available",
+   "description": "",
+   "features": [],
+   "warranty": "",
+   "photos": [
+    "https://sts-dealer.matt-c78.workers.dev/photo/b6fe61d39d638d066ca35b06fcd08956",
+    "https://sts-dealer.matt-c78.workers.dev/photo/79dccd54c7a91b7e3d4e9b0e98d26d95",
+    "https://sts-dealer.matt-c78.workers.dev/photo/e448478300edb94de7c9715a8e244dcb",
+    "https://sts-dealer.matt-c78.workers.dev/photo/7d9cde987afe9fb94de5ef09d17c0d42",
+    "https://sts-dealer.matt-c78.workers.dev/photo/62a1175f4851c53eaa2e663eefa0a13e",
+    "https://sts-dealer.matt-c78.workers.dev/photo/e67dc95f1dcda6ae746b3e3b20f9f2bc",
+    "https://sts-dealer.matt-c78.workers.dev/photo/3f83b19572e836602c467338d48ad1be",
+    "https://sts-dealer.matt-c78.workers.dev/photo/874cc5048452e9d098712bdb2785f63a",
+    "https://sts-dealer.matt-c78.workers.dev/photo/8039244e9c357f53d10e3fef85ea08bf",
+    "https://sts-dealer.matt-c78.workers.dev/photo/b7ba15b085b2284a763682d05b550b03"
+   ],
+   "thumbs": [
+    "https://sts-dealer.matt-c78.workers.dev/photo/b6fe61d39d638d066ca35b06fcd08956?w=s",
+    "https://sts-dealer.matt-c78.workers.dev/photo/79dccd54c7a91b7e3d4e9b0e98d26d95?w=s",
+    "https://sts-dealer.matt-c78.workers.dev/photo/e448478300edb94de7c9715a8e244dcb?w=s",
+    "https://sts-dealer.matt-c78.workers.dev/photo/7d9cde987afe9fb94de5ef09d17c0d42?w=s",
+    "https://sts-dealer.matt-c78.workers.dev/photo/62a1175f4851c53eaa2e663eefa0a13e?w=s",
+    "https://sts-dealer.matt-c78.workers.dev/photo/e67dc95f1dcda6ae746b3e3b20f9f2bc?w=s",
+    "https://sts-dealer.matt-c78.workers.dev/photo/3f83b19572e836602c467338d48ad1be?w=s",
+    "https://sts-dealer.matt-c78.workers.dev/photo/874cc5048452e9d098712bdb2785f63a?w=s",
+    "https://sts-dealer.matt-c78.workers.dev/photo/8039244e9c357f53d10e3fef85ea08bf?w=s",
+    "https://sts-dealer.matt-c78.workers.dev/photo/b7ba15b085b2284a763682d05b550b03?w=s"
+   ],
+   "sold": false,
+   "path": "trucks/2018-freightliner-cascadia-125-14325.html",
+   "first_seen": "2026-12-29",
+   "lastmod": "2026-12-29",
+   "lead": "https://sts-dealer.matt-c78.workers.dev/photo/b6fe61d39d638d066ca35b06fcd08956"
+  }
+ }
 }
