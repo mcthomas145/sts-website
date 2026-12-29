@@ -5,7 +5,10 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = (n) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
 const title = (u) => [u.year, u.make, u.model].filter(Boolean).join(" ");
-let UNITS = [], DEALER = {};
+let UNITS = [], DEALER = {}, LOADED = false;
+// Trucks that have their own page (built from the inventory): truck id -> page address. Others open in a window on the inventory page.
+let PAGES = {};
+const unitUrl = (u) => PAGES[u.id] || "inventory.html?unit=" + u.id;
 const isSoon = (u) => u.status === "Coming Soon";
 const forSale = () => UNITS.filter((u) => !isSoon(u)), comingSoon = () => UNITS.filter(isSoon);
 
@@ -75,14 +78,15 @@ const ICON = {
 function card(u) {
   const specs = [["miles", u.mileage != null ? Number(u.mileage).toLocaleString() + " mi" : ""], ["engine", [u.engine, u.hp ? u.hp + " hp" : ""].filter(Boolean).join(", ")], ["trans", u.transmission], ["cab", u.config]].filter((x) => x[1]);
   const n = u.photos.length;
-  return `<div class="tc" data-id="${u.id}" role="link" tabindex="0">
+  const page = PAGES[u.id], open = page ? `<a class="tc" data-id="${u.id}" href="${esc(page)}">` : `<div class="tc" data-id="${u.id}" role="link" tabindex="0">`;
+  return `${open}
     <div class="ph" data-gal="${u.id}" data-i="0">${n ? `${track(u, small(u))}${arrows(u)}${n > 1 ? `<div class="dots">${u.photos.map((p, i) => `<span${i ? "" : ' class="on"'}></span>`).join("")}</div>` : ""}` : "Photos coming soon"}${u.status !== "Available" ? `<span class="flag">${esc(u.status)}</span>` : ""}</div>
     <div class="bd">${u.stock_no ? `<div class="unit">Unit #${esc(u.stock_no)}</div>` : ""}<div class="ttl">${esc(title(u))}</div>
     <ul class="specs">${specs.map(([k, v]) => `<li>${ICON[k]}<span>${esc(v)}</span></li>`).join("")}</ul>
     <div class="price">${u.price != null ? money(u.price) : isSoon(u) ? "Price to be announced" : "Call for price"}</div>
-    <span class="btn go">${isSoon(u) ? "Tell me when it arrives" : "Ask about this truck"}</span></div></div>`;
+    <span class="btn go">${isSoon(u) ? "Tell me when it arrives" : page ? "See this truck" : "Ask about this truck"}</span></div>${page ? "</a>" : "</div>"}`;
 }
-const emptyMsg = `<div class="empty"><h3>New trucks are on the way</h3><p>Our next units are being prepared for sale. Tell us what you are looking for and we will contact you when a match arrives.</p><a class="btn" href="contact.html">Tell us what you need</a></div>`;
+const emptyMsg = `<div class="empty"><h3>New trucks are on the way</h3><p>Our next used semi trucks are being prepared for sale in Anderson, Indiana. Call <a href="tel:+17656153322">765.615.3322</a> or use the contact form and we will tell you when a truck that fits arrives.</p><a class="btn" href="contact.html">Tell us what you need</a></div>`;
 
 function drawInventory() {
   const grid = $("#grid"); if (!grid) return;
@@ -105,8 +109,8 @@ function drawSoon(list) {
 function drawFeatured() {
   const el = $("#lot"); if (!el) return;
   const sale = forSale(), soon = comingSoon().length;
-  const row = (u) => `<a class="lotrow" href="inventory.html?unit=${u.id}">
-    <span class="th">${u.photos.length ? `<img src="${esc(small(u)[0])}" alt="" loading="lazy" decoding="async">` : ""}</span>
+  const row = (u) => `<a class="lotrow" href="${esc(unitUrl(u))}">
+    <span class="th">${u.photos.length ? `<img src="${esc(small(u)[0])}" alt="${esc(title(u))}" loading="lazy" decoding="async">` : ""}</span>
     <span class="tx"><b>${esc(title(u))}</b><span>${esc([u.stock_no ? "Unit #" + u.stock_no : "", u.mileage != null ? Number(u.mileage).toLocaleString() + " mi" : "", u.status !== "Available" ? u.status : ""].filter(Boolean).join(" \u00b7 "))}</span></span>
     <span class="pr">${u.price != null ? money(u.price) : "Call for price"}</span></a>`;
   el.innerHTML = sale.length ? sale.slice(0, 4).map(row).join("") : emptyMsg;
@@ -115,10 +119,10 @@ function drawFeatured() {
 }
 function vehicleSchema() {
   const sale = forSale(); // trucks that are not for sale yet are left out of what Google reads as offers
-  if (!sale.length || !$("#grid")) return;
+  if (!sale.length || !$("#grid") || $("script[data-built]")) return; // the page already carries the list when it was built with trucks
   const s = document.createElement("script"); s.type = "application/ld+json";
   s.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: sale.map((u, i) => ({ "@type": "ListItem", position: i + 1, item: {
-    "@type": "Vehicle", name: title(u), url: `https://ststrucksales.com/inventory.html?unit=${u.id}`, image: u.photos.slice(0, 5), sku: u.stock_no || undefined,
+    "@type": "Vehicle", name: title(u), url: "https://ststrucksales.com/" + unitUrl(u), image: u.photos.slice(0, 5), sku: u.stock_no || undefined,
     vehicleModelDate: u.year || undefined, brand: u.make ? { "@type": "Brand", name: u.make } : undefined, model: u.model || undefined, color: u.color || undefined,
     mileageFromOdometer: u.mileage != null ? { "@type": "QuantitativeValue", value: u.mileage, unitCode: "SMI" } : undefined, vehicleTransmission: u.transmission || undefined,
     itemCondition: "https://schema.org/UsedCondition", description: u.description || undefined,
@@ -169,16 +173,16 @@ function closeUnit() { if (!$("#modal") || !$("#modal").innerHTML) return; $("#m
 
 document.addEventListener("click", (e) => {
   const nv = e.target.closest("[data-nav]");
-  if (nv) { const g = nv.closest("[data-gal]"); showPhoto(g, Number(g.dataset.i) + Number(nv.dataset.nav)); return; }
+  if (nv) { e.preventDefault(); const g = nv.closest("[data-gal]"); showPhoto(g, Number(g.dataset.i) + Number(nv.dataset.nav)); return; }
   const c = e.target.closest(".tc[data-id]");
-  if (c) { if ($("#grid")) return openUnit(Number(c.dataset.id)); location.href = "inventory.html?unit=" + c.dataset.id; return; }
+  if (c) { if (c.tagName === "A") return; if ($("#grid")) return openUnit(Number(c.dataset.id)); location.href = "inventory.html?unit=" + c.dataset.id; return; } // a card that is a link just follows it
   const th = e.target.closest("[data-photo]");
-  if (th) { showPhoto($("#modal [data-gal]"), Number(th.dataset.photo)); return; }
+  if (th) { const w = th.closest(".gwrap"); showPhoto(w ? $("[data-gal]", w) : $("#modal [data-gal]"), Number(th.dataset.photo)); return; }
   if (e.target.matches("[data-close]")) closeUnit();
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") return closeUnit();
-  const g = $("#modal [data-gal]");
+  const g = $("#modal [data-gal]") || $(".unitpage [data-gal]");
   if (g && !e.target.closest("input,textarea,select") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { showPhoto(g, Number(g.dataset.i) + (e.key === "ArrowLeft" ? -1 : 1)); return; }
   if (e.key === "Enter" && e.target.matches(".tc[data-id]")) e.target.click();
 });
@@ -208,18 +212,28 @@ document.addEventListener("submit", async (e) => {
 (async () => {
   document.body.dataset.title = document.title;
   try {
-    const d = await (await fetch(WORKER_URL + "/api/public/inventory")).json();
-    UNITS = d.units || []; DEALER = d.dealer || {};
-  } catch { const c = $("#count"); if (c) c.textContent = "Inventory is temporarily unavailable. Please contact us."; }
-  fillDealer(); drawFeatured(); fillPicks();
+    const [d, pages] = await Promise.all([fetch(WORKER_URL + "/api/public/inventory").then((r) => r.json()), fetch("trucks/index.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]);
+    UNITS = d.units || []; DEALER = d.dealer || {}; PAGES = pages || {}; LOADED = true;
+  } catch { const c = $("#count"); if (c && !$("#grid .tc")) c.textContent = "Inventory is temporarily unavailable. Please contact us."; }
+  fillDealer();
+  if (!LOADED) return; // the page keeps the trucks it was built with
+  const p = new URLSearchParams(location.search), asked = Number(p.get("unit"));
+  if ($("#grid") && asked && PAGES[asked]) { location.replace(PAGES[asked]); return; } // old links to a truck go to its own page
+  drawFeatured(); fillPicks(document, $("#grid") ? 0 : asked);
   if ($("#grid")) {
     const makes = [...new Set(UNITS.map((u) => u.make).filter(Boolean))].sort();
     $("#make").insertAdjacentHTML("beforeend", makes.map((m) => `<option>${esc(m)}</option>`).join(""));
-    const p = new URLSearchParams(location.search);
     if (p.get("q")) $("#q").value = p.get("q");
     if (p.get("make") && makes.includes(p.get("make"))) $("#make").value = p.get("make");
     drawInventory(); vehicleSchema();
-    const id = Number(p.get("unit")); if (id) openUnit(id);
+    if (asked) openUnit(asked);
+  }
+  // A truck's own page was built earlier; bring its price and status up to the minute.
+  const up = $("[data-unit-page]");
+  if (up && !up.hasAttribute("data-sold")) {
+    const u = UNITS.find((x) => x.id === Number(up.dataset.unitPage));
+    if (!u) { const g = $("[data-gone]"); if (g) g.hidden = false; const f = $("form[data-lead]", up); if (f) f.hidden = true; }
+    else { const pr = $("[data-live-price]"); if (pr) pr.textContent = u.price != null ? money(u.price) : isSoon(u) ? "Price to be announced" : "Call for price"; const st = $("[data-live-status]"); if (st && !isSoon(u)) st.innerHTML = u.status === "Available" ? "Available" : `<b>${esc(u.status)}</b>`; const g = $(".unitpage [data-gal]"); if (g) warm(g, 0); }
   }
   const fm = $("#findMake"); if (fm) fm.insertAdjacentHTML("beforeend", [...new Set(UNITS.map((u) => u.make).filter(Boolean))].sort().map((m) => `<option>${esc(m)}</option>`).join(""));
 })();
